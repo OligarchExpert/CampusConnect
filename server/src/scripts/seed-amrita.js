@@ -28,13 +28,18 @@ async function seedAmritaDemo() {
 
   console.log(`Connecting to MySQL database [${database}] on ${host}:${port}...`);
 
+  const sslConfig = process.env.DB_SSL === 'true'
+    ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }
+    : undefined;
+
   const connection = await mysql.createConnection({
     host,
     port,
     user,
     password,
     database,
-    multipleStatements: true
+    multipleStatements: true,
+    ...(sslConfig ? { ssl: sslConfig } : {})
   });
 
   try {

@@ -21,13 +21,18 @@ async function initDatabase() {
 
   console.log(`Connecting to MySQL at ${host}:${port} as ${user}...`);
 
+  const sslConfig = process.env.DB_SSL === 'true'
+    ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }
+    : undefined;
+
   // Connect without database first to allow CREATE DATABASE
   const connection = await mysql.createConnection({
     host,
     port,
     user,
     password,
-    multipleStatements: true
+    multipleStatements: true,
+    ...(sslConfig ? { ssl: sslConfig } : {})
   });
 
   try {
